@@ -5,6 +5,7 @@ from aiogram.types import Message
 
 from bot.utils.url_validator import InvalidURLError, validate_url
 from bot.services.page_fetcher import FetchError, fetch_article
+from bot.services.ai_service import AIError, analyze_article
 
 router = Router()
 
@@ -34,7 +35,21 @@ async def handle_text(message: Message):
         await status.edit_text(f"Не получилось: {error}")
         return
 
+    await status.edit_text("Анализирую текст нейросетью...")
+
+    try:
+        analysis = await analyze_article(article["title"], article["text"])
+    except AIError as error:
+        await status.edit_text(f"Не получилось проанализировать: {error}")
+        return
+
+    points = "\n".join(
+        f"{i}. {point}" for i, point in enumerate(analysis["key_points"], 1)
+    )
     await status.edit_text(
-        f"Название: {article['title']}\n"
-        f"Символов текста: {len(article['text'])}"
-    )	
+        f"📰 {article['title']}\n"
+        f"🔗 {url}\n"
+        f"🏷 Категория: {analysis['category']}\n\n"
+        f"📝 Кратко:\n{analysis['summary']}\n\n"
+        f"💡 Главные мысли:\n{points}"
+    )

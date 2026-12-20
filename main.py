@@ -5,6 +5,7 @@ from aiogram import Bot, Dispatcher
 
 import config
 from bot.handlers import start, links
+from bot.db.database import init_db
 
 
 async def main():
@@ -16,6 +17,7 @@ async def main():
 	dp.include_router(links.router)
 
 	logging.info("Бот запущен")
+	await init_db()
 	await dp.start_polling(bot)
 
 
